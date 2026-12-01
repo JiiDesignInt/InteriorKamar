@@ -1,7 +1,7 @@
 var APP_DATA = {
   "scenes": [
     {
-      "id": "0-panorama_2_2026-12-01-08-33-09",
+      "id": "JiidesignId2",
       "name": "JiiDesignInterior",
       "levels": [
         {
