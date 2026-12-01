@@ -181,18 +181,24 @@ controls.registerMethod('deviceOrientation', deviceOrientationControlMethod);
   controls.registerMethod('inElement',    new Marzipano.ElementPressControlMethod(viewInElement,  'zoom', -velocity, friction), true);
   controls.registerMethod('outElement',   new Marzipano.ElementPressControlMethod(viewOutElement, 'zoom',  velocity, friction), true);
 
+
+  
   function sanitize(s) {
     return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;');
   }
 
-  function switchScene(scene) {
-    stopAutorotate();
-    scene.view.setParameters(scene.data.initialViewParameters);
-    scene.scene.switchTo();
+function switchScene(scene) {
+  stopAutorotate();
+  scene.view.setParameters(scene.data.initialViewParameters);
+  scene.scene.switchTo();
+
+  if (!gyroEnabled) {
     startAutorotate();
-    updateSceneName(scene);
-    updateSceneList(scene);
   }
+
+  updateSceneName(scene);
+  updateSceneList(scene);
+}
 
   function updateSceneName(scene) {
     sceneNameElement.innerHTML = sanitize(scene.data.name);
@@ -393,24 +399,20 @@ controls.registerMethod('deviceOrientation', deviceOrientationControlMethod);
 var gyroEnabled = false;
 var gyroButton = document.getElementById('gyroToggle');
 
-function enableGyro(scene) {
-  function activate() {
-    stopAutorotate();
-
-    deviceOrientationControlMethod.getPitch(function(err, pitch) {
-      if (!err) {
-        scene.view.setPitch(pitch);
-      }
-    });
-
-    controls.enableMethod('deviceOrientation');
-    gyroEnabled = true;
-    gyroButton.textContent = 'GYRO ON';
-  }
-
+function enableGyro() {
   if (!window.DeviceOrientationEvent) {
     alert('Gyroscope tidak didukung browser ini.');
     return;
+  }
+
+  function activate() {
+    stopAutorotate();
+
+    controls.enableMethod('deviceOrientation');
+
+    gyroEnabled = true;
+    gyroButton.textContent = 'GYRO ON';
+    gyroButton.classList.add('enabled');
   }
 
   if (typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -433,17 +435,25 @@ function enableGyro(scene) {
 
 function disableGyro() {
   controls.disableMethod('deviceOrientation');
+
   gyroEnabled = false;
   gyroButton.textContent = 'GYRO OFF';
+  gyroButton.classList.remove('enabled');
+
+  startAutorotate();
 }
 
-gyroButton.addEventListener('click', function() {
-  if (gyroEnabled) {
-    disableGyro();
-  } else {
-    enableGyro(scenes[0]);
-  }
-});
+if (gyroButton) {
+  gyroButton.addEventListener('click', function(event) {
+    event.preventDefault();
+
+    if (gyroEnabled) {
+      disableGyro();
+    } else {
+      enableGyro();
+    }
+  });
+}
 
   // Display the initial scene.
 switchScene(scenes[0]);
