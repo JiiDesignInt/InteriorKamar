@@ -828,3 +828,20 @@ body.view-control-buttons .viewControlButton {
 .viewControlButton-6 {
   margin-left: 105px;
 }
+
+
+#gyroToggle {
+  position: fixed;
+  bottom: 25px;
+  right: 20px;
+  z-index: 999999;
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 12px 20px;
+  border-radius: 30px;
+  border: 1px solid white;
+  background: #222;
+  color: white;
+  font-size: 14px;
+  touch-action: manipulation;
+}
