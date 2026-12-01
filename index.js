@@ -404,6 +404,6 @@ function enableGyro(scene) {
 
   // Display the initial scene.
 switchScene(scenes[0]);
-enableGyro(scenes[0]);
+
 
 })();
