@@ -390,17 +390,60 @@ controls.registerMethod('deviceOrientation', deviceOrientationControlMethod);
   }
 
 
+var gyroEnabled = false;
+var gyroButton = document.getElementById('gyroToggle');
+
 function enableGyro(scene) {
-  stopAutorotate();
+  function activate() {
+    stopAutorotate();
 
-  deviceOrientationControlMethod.getPitch(function(err, pitch) {
-    if (!err) {
-      scene.view.setPitch(pitch);
-    }
-  });
+    deviceOrientationControlMethod.getPitch(function(err, pitch) {
+      if (!err) {
+        scene.view.setPitch(pitch);
+      }
+    });
 
-  controls.enableMethod('deviceOrientation');
+    controls.enableMethod('deviceOrientation');
+    gyroEnabled = true;
+    gyroButton.textContent = 'GYRO ON';
+  }
+
+  if (!window.DeviceOrientationEvent) {
+    alert('Gyroscope tidak didukung browser ini.');
+    return;
+  }
+
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission()
+      .then(function(permission) {
+        if (permission === 'granted') {
+          activate();
+        } else {
+          alert('Izin sensor tidak diberikan.');
+        }
+      })
+      .catch(function(error) {
+        console.error(error);
+        alert('Gagal mengakses sensor.');
+      });
+  } else {
+    activate();
+  }
 }
+
+function disableGyro() {
+  controls.disableMethod('deviceOrientation');
+  gyroEnabled = false;
+  gyroButton.textContent = 'GYRO OFF';
+}
+
+gyroButton.addEventListener('click', function() {
+  if (gyroEnabled) {
+    disableGyro();
+  } else {
+    enableGyro(scenes[0]);
+  }
+});
 
   // Display the initial scene.
 switchScene(scenes[0]);
